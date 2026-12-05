@@ -1,0 +1,172 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#f6f7fb">
+    <title>Personal Assistant</title>
+    <link rel="stylesheet" href="styles.css">
+    <script src="assistant-core.js" defer></script>
+    <script src="app.js" defer></script>
+  </head>
+  <body>
+    <div class="app-shell">
+      <aside class="sidebar" aria-label="Main navigation">
+        <a class="brand" href="#" aria-label="Assistant home">
+          <span class="brand__mark" aria-hidden="true">✦</span>
+          <span>morrow<span class="brand__period">.</span></span>
+        </a>
+        <div class="workspace-label">PERSONAL WORKSPACE</div>
+        <nav class="navigation">
+          <button class="nav-item is-active" data-view-target="workspace" aria-current="page">
+            <span class="nav-icon" aria-hidden="true">▦</span> Workspace
+          </button>
+          <button class="nav-item" data-view-target="home" aria-current="false">
+            <span class="nav-icon" aria-hidden="true">⌂</span> Home assistant
+            <span class="nav-badge">DEMO</span>
+          </button>
+        </nav>
+        <div class="sidebar-bottom">
+          <div class="profile-avatar" aria-hidden="true">Y</div>
+          <div class="profile-copy"><strong>Your space</strong><span>Personal assistant</span></div>
+          <span class="profile-menu" aria-hidden="true">···</span>
+        </div>
+      </aside>
+
+      <main class="main-content">
+        <header class="topbar">
+          <div class="breadcrumbs"><span>Personal workspace</span><span aria-hidden="true">/</span><strong id="page-title">Your workspace</strong></div>
+          <div class="topbar-right">
+            <span class="mode-indicator"><span class="mode-dot"></span> Demo mode</span>
+            <button class="icon-button" aria-label="Help" title="Help">?</button>
+          </div>
+        </header>
+
+        <section class="view workspace-view" data-view="workspace">
+          <div class="welcome-row">
+            <div>
+              <p class="eyebrow">MONDAY, YOUR WAY</p>
+              <h1>Make a little progress.</h1>
+              <p class="welcome-subtitle">A thought, a plan, a first step. Let’s get it moving.</p>
+            </div>
+            <div class="sparkle" aria-hidden="true">✳</div>
+          </div>
+
+          <section class="assistant-panel" aria-labelledby="assistant-heading">
+            <div class="panel-topline">
+              <div class="assistant-avatar" aria-hidden="true">✦</div>
+              <div>
+                <h2 id="assistant-heading">Your assistant</h2>
+                <span class="online-label"><span class="online-dot"></span> Ready to help</span>
+              </div>
+              <span class="demo-pill">DEMO RESPONSES</span>
+            </div>
+
+            <div class="conversation" id="messages" role="log" aria-live="polite" aria-relevant="additions">
+              <article class="message message--assistant">
+                <span class="message__avatar" aria-hidden="true">A</span>
+                <div class="message__content">
+                  <span class="message__author">Assistant · demo</span>
+                  <p>Hi! Tell me what you’re hoping to build, and I’ll turn it into a simple plan you can start on. I’m running in demo mode, so replies are generated locally.</p>
+                </div>
+              </article>
+            </div>
+
+            <div class="suggestions" aria-label="Example prompts">
+              <button data-prompt="I want to build a simple budgeting app">Build a budgeting app <span aria-hidden="true">↗</span></button>
+              <button data-prompt="Help me create a personal portfolio website">Create a portfolio <span aria-hidden="true">↗</span></button>
+              <button data-prompt="I want to organize my weekly meal planning">Plan my meals <span aria-hidden="true">↗</span></button>
+            </div>
+
+            <form class="composer" id="chat-form">
+              <label class="sr-only" for="task-prompt">Describe what you want to work on</label>
+              <textarea id="task-prompt" rows="2" placeholder="Describe something you want to build or get done…" maxlength="1200"></textarea>
+              <div class="composer-footer">
+                <div class="composer-notes">
+                  <span>Plans are suggestions. Nothing is run or changed automatically.</span>
+                  <span class="voice-disclosure">Speech may be processed by your browser’s speech service.</span>
+                </div>
+                <div class="composer-actions">
+                  <span class="voice-status" id="voice-status" role="status" aria-live="polite">Microphone is off</span>
+                  <button class="voice-button" id="voice-button" type="button" aria-label="Start voice input" aria-pressed="false" title="Dictate a task">
+                    <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M12 14a3 3 0 0 0 3-3V5a3 3 0 0 0-6 0v6a3 3 0 0 0 3 3Zm5-3a5 5 0 0 1-10 0H5a7 7 0 0 0 6 6.93V21h2v-3.07A7 7 0 0 0 19 11h-2Z"/></svg>
+                    <span id="voice-button-label">Dictate</span>
+                  </button>
+                  <button class="send-button" type="submit"><span>Make a plan</span><span aria-hidden="true">↑</span></button>
+                </div>
+              </div>
+            </form>
+          </section>
+
+          <div class="below-chat">
+            <span class="tip-icon" aria-hidden="true">✦</span>
+            <p><strong>A good place to start</strong><br>Tell me what you want to make and who it’s for. We’ll figure out the rest together.</p>
+            <button data-prompt="Help me turn my idea into a small first version">Try it <span aria-hidden="true">→</span></button>
+          </div>
+        </section>
+
+        <section class="view home-view" data-view="home" hidden>
+          <div class="welcome-row">
+            <div>
+              <p class="eyebrow">YOUR HOME</p>
+              <h1>A little more at ease.</h1>
+              <p class="welcome-subtitle">A simple overview of your home, all in one place.</p>
+            </div>
+            <div class="weather-card"><span aria-hidden="true">☀</span><div><strong>72°</strong><small>Sample weather</small></div></div>
+          </div>
+
+          <div class="demo-warning" role="note">
+            <span class="warning-icon" aria-hidden="true">ⓘ</span>
+            <p><strong>Demo home — no devices connected.</strong> Controls below only change this page. They do not contact or control real devices.</p>
+            <span class="demo-pill">SIMULATED</span>
+          </div>
+
+          <div class="home-grid">
+            <section class="home-card climate-card">
+              <div class="card-heading"><div><span class="card-icon climate-icon" aria-hidden="true">☼</span><h2>Climate</h2></div><span class="room-label">LIVING ROOM</span></div>
+              <p class="card-description">A comfortable temperature for your space.</p>
+              <div class="temperature"><span id="thermostat-value">70°</span><span class="temperature-unit">F</span></div>
+              <input id="thermostat" type="range" min="60" max="80" value="70" aria-label="Set simulated thermostat temperature">
+              <div class="range-labels"><span>60°</span><span>80°</span></div>
+              <div class="device-note"><span class="device-dot"></span> Thermostat · simulated</div>
+            </section>
+
+            <section class="home-card devices-card">
+              <div class="card-heading"><div><span class="card-icon lamp-icon" aria-hidden="true">♧</span><h2>Lights</h2></div><span class="room-label">2 DEVICES</span></div>
+              <p class="card-description">Set the mood in your rooms.</p>
+              <div class="device-row">
+                <div class="device-symbol light-symbol" aria-hidden="true">☼</div>
+                <div class="device-copy"><strong>Living room</strong><span>Ceiling light · simulated</span></div>
+                <button class="toggle" type="button" data-device-toggle="Living room light" aria-pressed="true" aria-label="Toggle living room light"><span></span><span class="toggle__state">On</span></button>
+              </div>
+              <div class="device-row">
+                <div class="device-symbol lamp-symbol" aria-hidden="true">♧</div>
+                <div class="device-copy"><strong>Bedroom</strong><span>Bedside lamp · simulated</span></div>
+                <button class="toggle" type="button" data-device-toggle="Bedroom lamp" aria-pressed="false" aria-label="Toggle bedroom lamp"><span></span><span class="toggle__state">Off</span></button>
+              </div>
+            </section>
+
+            <section class="home-card security-card">
+              <div class="card-heading"><div><span class="card-icon security-icon" aria-hidden="true">⌑</span><h2>Entry</h2></div><span class="room-label">FRONT DOOR</span></div>
+              <p class="card-description">Check the current simulated door state.</p>
+              <button class="door-control" id="door-lock" type="button" aria-pressed="true">
+                <span class="door-icon door__icon" aria-hidden="true">⌑</span>
+                <span><strong class="door__state">Locked</strong><small>Front door · simulated</small></span>
+                <span class="door-action">Change state</span>
+              </button>
+              <p class="security-footnote">For your safety, this demo cannot control a real lock.</p>
+            </section>
+
+            <section class="home-card activity-card">
+              <div class="card-heading"><div><span class="card-icon activity-icon" aria-hidden="true">↻</span><h2>Recent activity</h2></div></div>
+              <p id="home-activity" class="activity-line"><span class="activity-dot"></span> Home demo is ready · just now</p>
+              <p class="activity-caption">Only interactions in this demo session appear here.</p>
+            </section>
+          </div>
+          <p class="home-footer">A real smart-home connection is not configured. This dashboard is a safe, local preview.</p>
+        </section>
+      </main>
+    </div>
+    <div class="toast" id="toast" role="status" hidden></div>
+  </body>
+</html>
