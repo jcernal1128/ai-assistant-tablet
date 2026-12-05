@@ -4,6 +4,7 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="theme-color" content="#f6f7fb">
+    <meta name="assistant-api-url" content="">
     <title>Personal Assistant</title>
     <link rel="stylesheet" href="styles.css">
     <script src="assistant-core.js" defer></script>
@@ -37,7 +38,7 @@
         <header class="topbar">
           <div class="breadcrumbs"><span>Personal workspace</span><span aria-hidden="true">/</span><strong id="page-title">Your workspace</strong></div>
           <div class="topbar-right">
-            <span class="mode-indicator"><span class="mode-dot"></span> Demo mode</span>
+            <span class="mode-indicator"><span class="mode-dot"></span> <span id="connection-mode">Demo mode</span></span>
             <button class="icon-button" aria-label="Help" title="Help">?</button>
           </div>
         </header>
@@ -57,17 +58,17 @@
               <div class="assistant-avatar" aria-hidden="true">✦</div>
               <div>
                 <h2 id="assistant-heading">Your assistant</h2>
-                <span class="online-label"><span class="online-dot"></span> Ready to help</span>
+                <span class="online-label"><span class="online-dot"></span> <span id="assistant-status">Demo planner · AI not connected</span></span>
               </div>
-              <span class="demo-pill">DEMO RESPONSES</span>
+              <span class="demo-pill" id="assistant-mode-label">LOCAL DEMO</span>
             </div>
 
             <div class="conversation" id="messages" role="log" aria-live="polite" aria-relevant="additions">
               <article class="message message--assistant">
                 <span class="message__avatar" aria-hidden="true">A</span>
                 <div class="message__content">
-                  <span class="message__author">Assistant · demo</span>
-                  <p>Hi! Tell me what you’re hoping to build, and I’ll turn it into a simple plan you can start on. I’m running in demo mode, so replies are generated locally.</p>
+                  <span class="message__author">Assistant</span>
+                  <p>Hi! Tell me what you’re hoping to build, and I’ll turn it into a simple plan you can start on. Nothing will run or change automatically.</p>
                 </div>
               </article>
             </div>
@@ -81,9 +82,15 @@
             <form class="composer" id="chat-form">
               <label class="sr-only" for="task-prompt">Describe what you want to work on</label>
               <textarea id="task-prompt" rows="2" placeholder="Describe something you want to build or get done…" maxlength="1200"></textarea>
+              <div class="ai-connection" id="ai-connection" hidden>
+                <span class="ai-model-label" id="ai-model-label">OpenAI-compatible model</span>
+                <label for="app-access-token">Private app access token</label>
+                <input id="app-access-token" type="password" autocomplete="off" spellcheck="false" placeholder="Enter your Cloudflare app token">
+                <span>Only sent to your configured backend over HTTPS; not saved in browser storage.</span>
+              </div>
               <div class="composer-footer">
                 <div class="composer-notes">
-                  <span>Plans are suggestions. Nothing is run or changed automatically.</span>
+                  <span id="planner-disclosure">Demo plans are local suggestions. Nothing is run or changed automatically.</span>
                   <span class="voice-disclosure">Speech may be processed by your browser’s speech service.</span>
                 </div>
                 <div class="composer-actions">

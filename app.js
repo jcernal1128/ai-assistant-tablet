@@ -5,12 +5,25 @@
   const voiceButton = document.querySelector("#voice-button");
   const voiceButtonLabel = document.querySelector("#voice-button-label");
   const voiceStatus = document.querySelector("#voice-status");
+  const assistantStatus = document.querySelector("#assistant-status");
+  const assistantModeLabel = document.querySelector("#assistant-mode-label");
+  const connectionMode = document.querySelector("#connection-mode");
+  const aiConnection = document.querySelector("#ai-connection");
+  const aiModelLabel = document.querySelector("#ai-model-label");
+  const accessTokenInput = document.querySelector("#app-access-token");
+  const sendButton = chatForm.querySelector(".send-button");
+  const plannerDisclosure = document.querySelector("#planner-disclosure");
+  const configuredApiUrl = (document.querySelector('meta[name="assistant-api-url"]')?.content || "")
+    .trim()
+    .replace(/\/+$/, "");
+  const apiBaseUrl = configuredApiUrl;
   const navButtons = document.querySelectorAll("[data-view-target]");
   const views = document.querySelectorAll("[data-view]");
   const toast = document.querySelector("#toast");
   let toastTimer;
+  let backendReady = false;
 
-  function addMessage(role, text, plan) {
+  function addMessage(role, text, plan, mode = "demo") {
     const article = document.createElement("article");
     article.className = `message message--${role}`;
 
@@ -24,7 +37,9 @@
 
     const author = document.createElement("span");
     author.className = "message__author";
-    author.textContent = role === "assistant" ? "Assistant · demo" : "You";
+    author.textContent = role === "assistant"
+      ? `Assistant${mode === "ai" ? " · AI" : mode === "error" ? " · connection issue" : " · demo"}`
+      : "You";
     content.appendChild(author);
 
     const paragraph = document.createElement("p");
@@ -50,7 +65,97 @@
     messages.scrollTop = messages.scrollHeight;
   }
 
-  chatForm.addEventListener("submit", (event) => {
+  function validateApiBaseUrl() {
+    const url = new URL(apiBaseUrl);
+    const isLoopback = ["localhost", "127.0.0.1", "[::1]"].includes(url.hostname);
+    if (
+      url.username ||
+      url.password ||
+      url.search ||
+      url.hash ||
+      url.pathname !== "/" ||
+      (url.protocol !== "https:" && !(isLoopback && url.protocol === "http:"))
+    ) {
+      throw new Error("The AI backend must use HTTPS. HTTP is allowed only on localhost.");
+    }
+    return url.origin;
+  }
+
+  function setBackendUnavailable(reason) {
+    backendReady = false;
+    assistantStatus.textContent = reason;
+    assistantModeLabel.textContent = "LOCAL DEMO";
+    connectionMode.textContent = "Demo mode";
+  }
+
+  async function checkBackend() {
+    if (!apiBaseUrl) {
+      return;
+    }
+
+    aiConnection.hidden = false;
+    assistantModeLabel.textContent = "AI SETUP";
+    plannerDisclosure.textContent =
+      "AI plans are suggestions. Nothing is run or changed automatically.";
+    assistantStatus.textContent = "Checking secure AI backend…";
+
+    try {
+      const validatedApiBaseUrl = validateApiBaseUrl();
+      const response = await fetch(`${validatedApiBaseUrl}/health`, { cache: "no-store" });
+      if (!response.ok) {
+        throw new Error("The AI backend could not be reached.");
+      }
+
+      const health = await response.json();
+      if (!health.accessConfigured) {
+        setBackendUnavailable("Backend access protection is not configured");
+      } else if (!health.modelReady) {
+        setBackendUnavailable("AI model endpoint or server-side key is not configured");
+      } else {
+        backendReady = true;
+        const label = health.modelLabel || "OpenAI-compatible model";
+        aiModelLabel.textContent = label;
+        assistantStatus.textContent = `${label} ready · secure backend`;
+        assistantModeLabel.textContent = "AI CONNECTED";
+        connectionMode.textContent = "AI connected";
+      }
+    } catch (error) {
+      setBackendUnavailable(error.message || "AI backend unavailable");
+    }
+  }
+
+  async function requestPlan(task) {
+    if (!apiBaseUrl) {
+      return window.AssistantCore.createPlan(task);
+    }
+    if (!backendReady) {
+      throw new Error("The AI backend is not ready. Check its URL, access token, and model configuration.");
+    }
+
+    const accessToken = accessTokenInput.value.trim();
+    if (!accessToken) {
+      throw new Error("Enter your private app access token to use the AI backend.");
+    }
+    const validatedApiBaseUrl = validateApiBaseUrl();
+    const response = await fetch(`${validatedApiBaseUrl}/api/plan`, {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        Authorization: `Bearer ${accessToken}`
+      },
+      body: JSON.stringify({ task })
+    });
+    const result = await response.json();
+    if (!response.ok) {
+      if (response.status === 401) {
+        accessTokenInput.value = "";
+      }
+      throw new Error(result.error || `AI request failed (${response.status}).`);
+    }
+    return result;
+  }
+
+  chatForm.addEventListener("submit", async (event) => {
     event.preventDefault();
     const task = promptInput.value.trim();
     if (!task) {
@@ -59,11 +164,26 @@
     }
 
     addMessage("user", task);
-    const plan = window.AssistantCore.createPlan(task);
-    addMessage("assistant", plan.summary, plan);
     promptInput.value = "";
-    promptInput.focus();
+    sendButton.disabled = true;
+    sendButton.querySelector("span:first-child").textContent = apiBaseUrl
+      ? "Thinking…"
+      : "Planning…";
+
+    try {
+      await backendCheck;
+      const plan = await requestPlan(task);
+      addMessage("assistant", plan.summary, plan, apiBaseUrl ? "ai" : "demo");
+    } catch (error) {
+      addMessage("assistant", `I couldn’t create a plan: ${error.message}`, null, "error");
+    } finally {
+      sendButton.disabled = false;
+      sendButton.querySelector("span:first-child").textContent = "Make a plan";
+      promptInput.focus();
+    }
   });
+
+  const backendCheck = checkBackend();
 
   const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
   if (!SpeechRecognition) {

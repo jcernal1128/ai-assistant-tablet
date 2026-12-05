@@ -81,6 +81,12 @@ h1 { margin-bottom: 8px; font: 700 28px Manrope, sans-serif; letter-spacing: -.8
 .composer:focus-within { border-color: #b7adee; box-shadow: 0 0 0 3px rgba(121,103,223,.08); }
 .composer textarea { display: block; width: 100%; resize: vertical; border: 0; outline: 0; color: var(--ink); font-size: 11px; line-height: 1.6; }
 .composer textarea::placeholder { color: #a7abb3; }
+.ai-connection { display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1.3fr); align-items: center; gap: 8px; margin: 9px 0 2px; padding: 9px; border-radius: 7px; background: #f8f7fd; }
+.ai-connection[hidden] { display: none; }
+.ai-model-label { color: #6258a7; font-size: 9px; font-weight: 600; }
+.ai-connection label { color: #727783; font-size: 9px; }
+.ai-connection input { min-width: 0; height: 30px; padding: 0 8px; border: 1px solid #e6e4ef; border-radius: 5px; background: #fff; color: #444956; font-size: 10px; }
+.ai-connection > span:last-child { grid-column: 1 / -1; color: #898e98; font-size: 8px; }
 .composer-footer { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding-top: 9px; }
 .composer-notes { display: grid; gap: 4px; color: #a1a5ad; font-size: 9px; line-height: 1.4; }
 .voice-disclosure { color: #858b96; }
@@ -92,6 +98,7 @@ h1 { margin-bottom: 8px; font: 700 28px Manrope, sans-serif; letter-spacing: -.8
 .voice-button:disabled { cursor: not-allowed; opacity: .55; }
 .send-button { display: flex; height: 30px; align-items: center; gap: 10px; padding: 0 10px; border: 0; border-radius: 6px; background: var(--purple); color: #fff; cursor: pointer; font-size: 9px; font-weight: 600; }
 .send-button:hover { background: var(--purple-dark); }
+.send-button:disabled { cursor: progress; opacity: .65; }
 .send-button span:last-child { font-size: 15px; }
 .below-chat { display: flex; align-items: center; gap: 12px; margin-top: 17px; padding: 13px 15px; border: 1px solid #eeedf4; border-radius: 9px; background: #fbfaff; }
 .tip-icon { color: #8c7cde; font-size: 18px; }
@@ -187,6 +194,8 @@ input[type="range"] { display: block; width: 100%; height: 4px; margin: 15px 0 7
   .composer-notes { flex: 1 0 100%; }
   .composer-actions { flex: 1 0 100%; width: 100%; justify-content: flex-end; }
   .composer-actions .voice-status { flex: 1 1 120px; margin-right: auto; max-width: none; text-align: left; }
+  .ai-connection { grid-template-columns: 1fr; }
+  .ai-connection > span:last-child { grid-column: auto; }
   .below-chat { gap: 8px; padding: 10px; }
   .home-grid { grid-template-columns: 1fr; }
   .demo-warning { align-items: flex-start; flex-wrap: wrap; }
